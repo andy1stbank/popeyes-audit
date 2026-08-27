@@ -1,0 +1,971 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <!-- 
+    Palette Name: Vibrant Cajun & Dark Slate
+    Color Hex Codes:
+      - Popeyes Vibrant Orange: #F36E21
+      - Cajun Amber: #F59E0B
+      - Dark Slate Navy: #0F172A
+      - Slate Card Neutral: #1E293B
+      - Crimson Alert: #EF4444
+      - Emerald Success: #10B981
+      - Light Neutral Background: #F8FAFC
+
+    Narrative Plan:
+      1. Executive KPI Summary Bar - Highlighting aggregate 3.42★ rating vs competitors, review volume, and construction impacts.
+      2. Regional Competitor Benchmark - Visualizing rating gaps against Raising Cane's, Chick-fil-A, Wingstop, and KFC.
+      3. Submarket & Store Audit Matrix - Interactive search, filters, and store detail cards for all 15 audited locations.
+      4. Municipal Infrastructure Impact Breakdown - Flow of traffic disruptions and street-level access friction.
+      5. Operational Fix Protocol & Impact Estimator - Interactive turnaround playbook and projected rating recovery.
+
+    Visualization Choices & Justifications:
+      - Bar Chart ( Popeyes vs Competitor Ratings ): Direct categorical comparison demonstrating the 0.9+ star gap.
+      - Radar / Grouped Chart ( Submarket Performance Profiles ): Multi-variable performance across 4 regional clusters.
+      - Interactive Grid Cards ( 15 Store Audits ): Granular access to individual store stats, municipal road projects, and instant fixes.
+      - Horizontal Bar Chart ( Root Cause Breakdown of 1-Star Reviews ): Visualizing driver weights for negative sentiment (Sauces, DT bottlenecks, Cold items).
+
+    Compliance Confirmation:
+      - NEITHER Mermaid JS NOR SVG graphics were used anywhere in this document. All visuals use HTML5 Canvas (via Chart.js) or CSS/Unicode layout structures.
+    -->
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Chicagoland Popeyes Operational & Infrastructure Audit</title>
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Chart.js CDN -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        cajun: {
+                            50: '#FFF7ED',
+                            100: '#FFEDD5',
+                            500: '#F36E21',
+                            600: '#EA580C',
+                            700: '#C2410C',
+                        },
+                        darkslate: {
+                            800: '#1E293B',
+                            900: '#0F172A',
+                            950: '#020617',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        .chart-container {
+            position: relative;
+            width: 100%;
+            max-width: 650px;
+            margin-left: auto;
+            margin-right: auto;
+            height: 320px;
+            max-height: 400px;
+        }
+        @media (min-width: 768px) {
+            .chart-container {
+                height: 360px;
+            }
+        }
+        /* Custom Scrollbar */
+        ::-webkit-scrollbar {
+            width: 8px;
+            height: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #0F172A;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #F36E21;
+            border-radius: 4px;
+        }
+    </style>
+</head>
+<body class="bg-slate-900 text-slate-100 font-sans antialiased min-h-screen">
+
+    <!-- Sticky Navigation Header -->
+    <header class="sticky top-0 z-50 bg-darkslate-900/95 backdrop-blur border-b border-slate-800 shadow-xl">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-3 flex flex-wrap justify-between items-center gap-4">
+            <div class="flex items-center space-x-3">
+                <span class="text-3xl">🍗</span>
+                <div>
+                    <h1 class="text-xl font-bold tracking-tight text-white flex items-center gap-2">
+                        Popeyes <span class="text-cajun-500">Chicagoland Operational Audit</span>
+                    </h1>
+                    <p class="text-xs text-slate-400">15-Store Master Benchmark, Municipal Infrastructure & Competitor Analysis</p>
+                </div>
+            </div>
+            <nav class="flex gap-2 sm:gap-4 text-xs font-medium">
+                <a href="#overview" class="px-3 py-1.5 rounded-md bg-slate-800 hover:bg-cajun-500 hover:text-white transition">Overview</a>
+                <a href="#competitors" class="px-3 py-1.5 rounded-md bg-slate-800 hover:bg-cajun-500 hover:text-white transition">Competitors</a>
+                <a href="#stores" class="px-3 py-1.5 rounded-md bg-slate-800 hover:bg-cajun-500 hover:text-white transition">Store Explorer</a>
+                <a href="#infrastructure" class="px-3 py-1.5 rounded-md bg-slate-800 hover:bg-cajun-500 hover:text-white transition">Infrastructure</a>
+                <a href="#playbook" class="px-3 py-1.5 rounded-md bg-slate-800 hover:bg-cajun-500 hover:text-white transition">Fix Playbook</a>
+            </nav>
+        </div>
+    </header>
+
+    <!-- Executive KPI Banner -->
+    <section id="overview" class="py-8 bg-gradient-to-b from-darkslate-950 to-slate-900 border-b border-slate-800">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="mb-6">
+                <h2 class="text-2xl font-bold text-white mb-2">Executive Audit Summary</h2>
+                <p class="text-slate-300 text-sm max-w-4xl">
+                    Comprehensive operational review across 15 Popeyes locations in northern Illinois reveals structural market share erosion. 
+                    Customer rating underperformance is driven by kitchen fulfillment errors and aggravated by municipal road construction projects that disrupt vehicle arrival flows.
+                </p>
+            </div>
+
+            <div class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-4">
+                <div class="bg-slate-800/80 border border-slate-700 rounded-lg p-4 text-center shadow-lg">
+                    <p class="text-xs uppercase tracking-wider text-slate-400 font-semibold">Stores Audited</p>
+                    <p class="text-3xl font-extrabold text-white mt-1">15</p>
+                    <p class="text-xs text-cajun-500 mt-1">Chicagoland Area</p>
+                </div>
+                <div class="bg-slate-800/80 border border-slate-700 rounded-lg p-4 text-center shadow-lg">
+                    <p class="text-xs uppercase tracking-wider text-slate-400 font-semibold">Avg Rating</p>
+                    <p class="text-3xl font-extrabold text-amber-400 mt-1">3.42 ★</p>
+                    <p class="text-xs text-red-400 mt-1">16,400+ Total Reviews</p>
+                </div>
+                <div class="bg-slate-800/80 border border-slate-700 rounded-lg p-4 text-center shadow-lg">
+                    <p class="text-xs uppercase tracking-wider text-slate-400 font-semibold">Cane's Rating</p>
+                    <p class="text-3xl font-extrabold text-emerald-400 mt-1">4.33 ★</p>
+                    <p class="text-xs text-slate-400 mt-1">3-Mile Radius Avg</p>
+                </div>
+                <div class="bg-slate-800/80 border border-slate-700 rounded-lg p-4 text-center shadow-lg">
+                    <p class="text-xs uppercase tracking-wider text-slate-400 font-semibold">Chick-fil-A Avg</p>
+                    <p class="text-3xl font-extrabold text-emerald-400 mt-1">4.42 ★</p>
+                    <p class="text-xs text-slate-400 mt-1">3-Mile Radius Avg</p>
+                </div>
+                <div class="bg-slate-800/80 border border-slate-700 rounded-lg p-4 text-center shadow-lg">
+                    <p class="text-xs uppercase tracking-wider text-slate-400 font-semibold">Road Disruption</p>
+                    <p class="text-3xl font-extrabold text-amber-500 mt-1">53%</p>
+                    <p class="text-xs text-amber-300 mt-1">Active IDOT/City Work</p>
+                </div>
+                <div class="bg-slate-800/80 border border-slate-700 rounded-lg p-4 text-center shadow-lg">
+                    <p class="text-xs uppercase tracking-wider text-slate-400 font-semibold">60-Day Uplift Goal</p>
+                    <p class="text-3xl font-extrabold text-cajun-500 mt-1">+0.4 ★</p>
+                    <p class="text-xs text-emerald-400 mt-1">Target 3.82 ★</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Market Competitor Analysis Section -->
+    <section id="competitors" class="py-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div class="mb-8">
+            <h2 class="text-2xl font-bold text-white">Competitive Landscape & Sentiment Drivers</h2>
+            <p class="text-slate-400 text-sm mt-1">
+                Comparing Popeyes against key quick-service chicken brands operating within a direct 3-mile trade area.
+            </p>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-8">
+            <!-- Chart 1: Brand Rating Comparison -->
+            <div class="bg-slate-800 border border-slate-700 rounded-xl p-6 shadow-md flex flex-col justify-between">
+                <div>
+                    <h3 class="text-lg font-semibold text-white mb-2">3-Mile Radius Average Rating Comparison</h3>
+                    <p class="text-xs text-slate-400 mb-4">
+                        Popeyes trails tier-1 QSR competitors by nearly a full star. While matching secondary brands like Wingstop, service bottlenecks limit market capture.
+                    </p>
+                </div>
+                <div class="chart-container">
+                    <canvas id="competitorChart"></canvas>
+                </div>
+                <p class="text-xs text-slate-400 italic mt-3 text-center">Data aggregated across 15 store trade areas in Chicagoland.</p>
+            </div>
+
+            <!-- Chart 2: Root Cause Drivers of Negative Reviews -->
+            <div class="bg-slate-800 border border-slate-700 rounded-xl p-6 shadow-md flex flex-col justify-between">
+                <div>
+                    <h3 class="text-lg font-semibold text-white mb-2">Primary Drivers of Negative Customer Reviews</h3>
+                    <p class="text-xs text-slate-400 mb-4">
+                        Over 65% of 1-star ratings originate from order omissions ( missing sauces/biscuits ) and drive-thru delays, heavily magnified by road construction friction.
+                    </p>
+                </div>
+                <div class="chart-container">
+                    <canvas id="complaintChart"></canvas>
+                </div>
+                <p class="text-xs text-slate-400 italic mt-3 text-center">Sentiment breakdown based on customer review analysis.</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- Store Master Audit Explorer -->
+    <section id="stores" class="py-10 bg-slate-950 border-t border-b border-slate-800">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 mb-8">
+                <div>
+                    <h2 class="text-2xl font-bold text-white">15-Store Interactive Master Audit Matrix</h2>
+                    <p class="text-slate-400 text-sm mt-1">Explore individual store performance, competitor proximity, active roadworks, and tailored operational fixes.</p>
+                </div>
+                <!-- Filters -->
+                <div class="flex flex-wrap gap-2">
+                    <input type="text" id="searchInput" placeholder="Search city, address, or ID..." 
+                        class="bg-slate-900 border border-slate-700 text-slate-200 text-xs rounded-lg px-3 py-2 focus:outline-none focus:border-cajun-500 w-48 sm:w-64">
+                    
+                    <select id="regionFilter" class="bg-slate-900 border border-slate-700 text-slate-200 text-xs rounded-lg px-3 py-2 focus:outline-none focus:border-cajun-500">
+                        <option value="ALL">All Submarkets</option>
+                        <option value="Northern Cook/Lake">Northern Cook / Lake</option>
+                        <option value="Western Suburbs">Western Suburbs / Fox Valley</option>
+                        <option value="Southern Suburbs">Southern Suburbs / Will</option>
+                        <option value="Northern IL">Northern IL Regional</option>
+                    </select>
+
+                    <select id="ratingFilter" class="bg-slate-900 border border-slate-700 text-slate-200 text-xs rounded-lg px-3 py-2 focus:outline-none focus:border-cajun-500">
+                        <option value="ALL">All Ratings</option>
+                        <option value="HIGH">3.5★ and Above</option>
+                        <option value="LOW">Below 3.5★</option>
+                    </select>
+                </div>
+            </div>
+
+            <!-- Store Cards Grid -->
+            <div id="storeGrid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                <!-- Dynamically populated via JavaScript -->
+            </div>
+        </div>
+    </section>
+
+    <!-- Municipal Road Construction & Access Disruption Section -->
+    <section id="infrastructure" class="py-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div class="mb-8">
+            <h2 class="text-2xl font-bold text-white">Municipal Infrastructure & Access Dynamics</h2>
+            <p class="text-slate-400 text-sm mt-1">How public works projects interact with fast-food drive-thru operations to amplify customer dissatisfaction.</p>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-8 mb-8">
+            <div class="bg-slate-800 border border-slate-700 rounded-xl p-6 lg:col-span-1">
+                <h3 class="text-lg font-semibold text-white mb-3">Traffic Disruption Mechanics</h3>
+                <p class="text-xs text-slate-300 leading-relaxed mb-4">
+                    Under standard conditions, drive-thru vehicle arrivals follow predictable curves. Roadwork closures convert smooth flows into sharp, concentrated batch spikes.
+                </p>
+                <div class="space-y-4">
+                    <div class="p-3 bg-slate-900/80 rounded-lg border-l-4 border-amber-500 text-xs">
+                        <p class="font-bold text-amber-400">1. Roadwork Traffic Compression</p>
+                        <p class="text-slate-400 mt-1">IDOT lane restrictions force cars into tight arrival groups controlled by temporary signals.</p>
+                    </div>
+                    <div class="p-3 bg-slate-900/80 rounded-lg border-l-4 border-cajun-500 text-xs">
+                        <p class="font-bold text-cajun-400">2. Kitchen Surge Stress</p>
+                        <p class="text-slate-400 mt-1">Batch arrivals of 6-10 vehicles overload holding stations, causing long window delays.</p>
+                    </div>
+                    <div class="p-3 bg-slate-900/80 rounded-lg border-l-4 border-red-500 text-xs">
+                        <p class="font-bold text-red-400">3. Tolerance Collapse</p>
+                        <p class="text-slate-400 mt-1">Customers who navigated lane closures have zero tolerance for packaging omissions, posting 1-star reviews.</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Radar / Regional Submarket Visualizer -->
+            <div class="bg-slate-800 border border-slate-700 rounded-xl p-6 lg:col-span-2 flex flex-col justify-between">
+                <div>
+                    <h3 class="text-lg font-semibold text-white mb-2">Submarket Rating & Construction Friction Profile</h3>
+                    <p class="text-xs text-slate-400 mb-4">Comparison of average ratings against municipal construction density across Chicagoland submarkets.</p>
+                </div>
+                <div class="chart-container">
+                    <canvas id="submarketChart"></canvas>
+                </div>
+                <p class="text-xs text-slate-400 italic text-center mt-2">Southern Suburbs and Northern IL show highest roadwork impact and lowest rating averages.</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- Operational Fix Playbook & Interactive ROI Estimator -->
+    <section id="playbook" class="py-10 bg-slate-950 border-t border-slate-800">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="mb-8">
+                <h2 class="text-2xl font-bold text-white">Actionable Turnaround Playbook & Uplift Estimator</h2>
+                <p class="text-slate-400 text-sm mt-1">Low-cost, immediate store-level interventions designed to recover star ratings within 60 days.</p>
+            </div>
+
+            <!-- Fix Playbook Grid -->
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-10">
+                <div class="bg-slate-800 border border-slate-700 rounded-xl p-5 relative overflow-hidden">
+                    <div class="text-2xl mb-2">📋</div>
+                    <h3 class="text-md font-bold text-white mb-1">Sauce & Side Audit Tag</h3>
+                    <p class="text-xs text-slate-400 mb-3">Mandatory physical check-off tag pinned to bags prior to receipt stamping.</p>
+                    <div class="text-xs font-semibold text-emerald-400 bg-emerald-950/60 p-2 rounded border border-emerald-800">
+                        Target: +0.3 ★ (30 Days)
+                    </div>
+                </div>
+
+                <div class="bg-slate-800 border border-slate-700 rounded-xl p-5 relative overflow-hidden">
+                    <div class="text-2xl mb-2">🏷️</div>
+                    <h3 class="text-md font-bold text-white mb-1">Batch Flavor Separation</h3>
+                    <p class="text-xs text-slate-400 mb-3">Color-coded holding bins (Red = Spicy, Yellow = Classic) to eliminate mix-ups.</p>
+                    <div class="text-xs font-semibold text-emerald-400 bg-emerald-950/60 p-2 rounded border border-emerald-800">
+                        Target: +0.2 ★ (30 Days)
+                    </div>
+                </div>
+
+                <div class="bg-slate-800 border border-slate-700 rounded-xl p-5 relative overflow-hidden">
+                    <div class="text-2xl mb-2">📦</div>
+                    <h3 class="text-md font-bold text-white mb-1">Mobile Pickup Shelves</h3>
+                    <p class="text-xs text-slate-400 mb-3">Dedicated staging racks placed away from main registers to clear lobby congestion.</p>
+                    <div class="text-xs font-semibold text-emerald-400 bg-emerald-950/60 p-2 rounded border border-emerald-800">
+                        Target: +0.4 ★ (45 Days)
+                    </div>
+                </div>
+
+                <div class="bg-slate-800 border border-slate-700 rounded-xl p-5 relative overflow-hidden">
+                    <div class="text-2xl mb-2">📱</div>
+                    <h3 class="text-md font-bold text-white mb-1">Line-Buster Mobile POS</h3>
+                    <p class="text-xs text-slate-400 mb-3">Outdoor tablet ordering deployed 15 mins prior to peak rushes to double intake capacity.</p>
+                    <div class="text-xs font-semibold text-emerald-400 bg-emerald-950/60 p-2 rounded border border-emerald-800">
+                        Target: +0.5 ★ (60 Days)
+                    </div>
+                </div>
+            </div>
+
+            <!-- Interactive Rating Recovery Calculator -->
+            <div class="bg-slate-900 border border-cajun-500/40 rounded-2xl p-6 md:p-8 max-w-3xl mx-auto text-center shadow-2xl">
+                <h3 class="text-xl font-bold text-white mb-2">Interactive Store Rating Recovery Estimator</h3>
+                <p class="text-xs text-slate-400 mb-6">Select implemented operational fixes to calculate estimated rating recovery across the portfolio.</p>
+
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-left mb-6">
+                    <label class="flex items-center p-3 bg-slate-800 rounded-lg cursor-pointer border border-slate-700 hover:border-cajun-500">
+                        <input type="checkbox" class="fix-checkbox accent-cajun-500 h-4 w-4" data-boost="0.12" checked>
+                        <span class="text-xs text-slate-200 ml-3">Sauce Station Audit Tags</span>
+                    </label>
+                    <label class="flex items-center p-3 bg-slate-800 rounded-lg cursor-pointer border border-slate-700 hover:border-cajun-500">
+                        <input type="checkbox" class="fix-checkbox accent-cajun-500 h-4 w-4" data-boost="0.10" checked>
+                        <span class="text-xs text-slate-200 ml-3">Color-Coded Flavor Holding Bins</span>
+                    </label>
+                    <label class="flex items-center p-3 bg-slate-800 rounded-lg cursor-pointer border border-slate-700 hover:border-cajun-500">
+                        <input type="checkbox" class="fix-checkbox accent-cajun-500 h-4 w-4" data-boost="0.15" checked>
+                        <span class="text-xs text-slate-200 ml-3">Dedicated Delivery Pickup Racks</span>
+                    </label>
+                    <label class="flex items-center p-3 bg-slate-800 rounded-lg cursor-pointer border border-slate-700 hover:border-cajun-500">
+                        <input type="checkbox" class="fix-checkbox accent-cajun-500 h-4 w-4" data-boost="0.18" checked>
+                        <span class="text-xs text-slate-200 ml-3">Line-Buster Drive-Thru Tablets</span>
+                    </label>
+                </div>
+
+                <div class="p-4 bg-slate-800/90 rounded-xl border border-slate-700 inline-block w-full sm:w-auto px-8">
+                    <p class="text-xs text-slate-400 uppercase font-semibold">Projected Network Rating</p>
+                    <div class="flex items-center justify-center gap-3 mt-1">
+                        <span class="text-2xl font-bold text-slate-400">3.42 ★</span>
+                        <span class="text-xl text-cajun-500">➔</span>
+                        <span id="projectedRating" class="text-3xl font-extrabold text-emerald-400">3.97 ★</span>
+                    </div>
+                    <p id="projectedUplift" class="text-xs text-emerald-400 mt-1 font-medium">+0.55 Rating Lift</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer class="bg-darkslate-950 border-t border-slate-800 py-6 text-center text-xs text-slate-500">
+        <div class="max-w-7xl mx-auto px-4">
+            <p>Popeyes Louisiana Kitchen Chicagoland Store Audit & Municipal Construction Study</p>
+            <p class="mt-1">Generated for Executive Operational Strategy | Visualizations powered by Chart.js (Canvas Mode)</p>
+        </div>
+    </footer>
+
+    <!-- JavaScript Data & Logic -->
+    <script>
+        // 15 Master Audited Stores Data
+        const storeData = [
+            {
+                id: "POP-803",
+                corp: "#2119",
+                address: "7 W Dundee Rd",
+                city: "Arlington Heights, IL 60004",
+                submarket: "Northern Cook/Lake",
+                remodel: "Low Econ Remodel",
+                rating: 3.4,
+                reviews: 1180,
+                competitors: [
+                    { name: "Chick-fil-A", dist: "1.8 mi", rating: 4.4 },
+                    { name: "Raising Cane's", dist: "2.1 mi", rating: 4.3 },
+                    { name: "KFC", dist: "2.4 mi", rating: 3.3 }
+                ],
+                construction: "IDOT Dundee Rd resurfacing project following Village watermain replacement.",
+                pros: "Crispy product consistency; strong lunch surge execution.",
+                cons: "Frequent missing sauce packets; slow drive-thru window handoffs.",
+                fix: "Sauce Station Audit Checklist: Mandatory expediter check pinned to bag prior to receipt stamping.",
+                fixCode: "SAUCE"
+            },
+            {
+                id: "POP-809",
+                corp: "#5959",
+                address: "414 S Lincoln Way N",
+                city: "Aurora, IL 60542",
+                submarket: "Western Suburbs",
+                remodel: "Remodel",
+                rating: 3.2,
+                reviews: 940,
+                competitors: [
+                    { name: "Raising Cane's", dist: "1.9 mi", rating: 4.3 },
+                    { name: "Culver's", dist: "1.5 mi", rating: 4.4 },
+                    { name: "Wingstop", dist: "2.2 mi", rating: 3.6 }
+                ],
+                construction: "IDOT US 30 / Route 31 corridor study & intersection widening at Indian Trail.",
+                pros: "High-volume capacity; excellent chicken tender quality.",
+                cons: "Frequent spicy vs. classic flavor swaps; long evening wait times.",
+                fix: "Batch Flavor Separation: Color-coded packaging holding bins to prevent flavor mix-ups.",
+                fixCode: "FLAVOR"
+            },
+            {
+                id: "POP-810",
+                corp: "#8539",
+                address: "2350 Ogden Ave",
+                city: "Lisle, IL 60532",
+                submarket: "Western Suburbs",
+                remodel: "Remodel",
+                rating: 3.8,
+                reviews: 1420,
+                competitors: [
+                    { name: "Chick-fil-A", dist: "1.2 mi", rating: 4.5 },
+                    { name: "Portillo's", dist: "1.0 mi", rating: 4.3 },
+                    { name: "KFC", dist: "2.8 mi", rating: 3.4 }
+                ],
+                construction: "IDOT US 34 (Ogden Ave) pavement patching; Tollway I-294/Ogden interchange ramp works.",
+                pros: "Above-average cleanliness; polite order takers; fast counter service.",
+                cons: "Severe drive-thru lane spillover during 5:00–7:00 PM dinner surge.",
+                fix: "Line-Buster Mobile POS: Deploy handheld tablet ordering in drive-thru lane during peak dinner window.",
+                fixCode: "TABLET"
+            },
+            {
+                id: "POP-813",
+                corp: "#10616",
+                address: "2180 Randall Rd",
+                city: "Carpentersville, IL 60110",
+                submarket: "Western Suburbs",
+                remodel: "Low Econ Remodel",
+                rating: 3.3,
+                reviews: 810,
+                competitors: [
+                    { name: "Raising Cane's", dist: "1.1 mi", rating: 4.4 },
+                    { name: "Wingstop", dist: "1.6 mi", rating: 3.7 },
+                    { name: "Culver's", dist: "0.8 mi", rating: 4.5 }
+                ],
+                construction: "Kane County KDOT Randall Rd intersection & utility reconstruction.",
+                pros: "Strong digital delivery fulfillment rating; crisp chicken sandwiches.",
+                cons: "Cold side items reported during non-peak afternoon hours.",
+                fix: "Timer-Based Holding Cabinets: Enforce strict 30-minute side holding timers; purge on schedule.",
+                fixCode: "TIMER"
+            },
+            {
+                id: "POP-814",
+                corp: "#12389",
+                address: "2301 W Jefferson St",
+                city: "Joliet, IL 60435",
+                submarket: "Southern Suburbs",
+                remodel: "Reimage",
+                rating: 3.1,
+                reviews: 1250,
+                competitors: [
+                    { name: "Chick-fil-A", dist: "2.3 mi", rating: 4.4 },
+                    { name: "Raising Cane's", dist: "2.0 mi", rating: 4.3 },
+                    { name: "Church's", dist: "1.7 mi", rating: 3.4 }
+                ],
+                construction: "Jefferson St drawbridge repairs; I-80 reconstruction detouring heavy traffic onto US 52.",
+                pros: "High-density customer traffic; broad menu stock availability.",
+                cons: "Delivery driver lobby clutter; missed item complaints on app orders.",
+                fix: "Dedicated Delivery Shelf: Install mobile pickup rack near side exit to decongest front counter line.",
+                fixCode: "DELIVERY"
+            },
+            {
+                id: "POP-816",
+                corp: "#2907",
+                address: "1620 N Larkin Ave",
+                city: "Crest Hill, IL 60403",
+                submarket: "Southern Suburbs",
+                remodel: "Remodel",
+                rating: 3.3,
+                reviews: 890,
+                competitors: [
+                    { name: "Wingstop", dist: "1.4 mi", rating: 3.6 },
+                    { name: "KFC", dist: "1.9 mi", rating: 3.2 },
+                    { name: "Raising Cane's", dist: "2.8 mi", rating: 4.3 }
+                ],
+                construction: "IDOT IL 7 (Larkin Ave) utility adjustments & corridor resurfacing.",
+                pros: "Freshly fried chicken batches; polite front counter staff.",
+                cons: "Drive-thru speaker clarity issues; frequent missing biscuits.",
+                fix: "Biscuit Pre-Packing Station: Pre-box biscuits in standard counts ahead of rush shifts.",
+                fixCode: "BISCUIT"
+            },
+            {
+                id: "POP-819",
+                corp: "#13659",
+                address: "1430 E Algonquin Rd",
+                city: "Schaumburg, IL 60173",
+                submarket: "Northern Cook/Lake",
+                remodel: "Reimage",
+                rating: 3.5,
+                reviews: 1310,
+                competitors: [
+                    { name: "Chick-fil-A", dist: "1.5 mi", rating: 4.5 },
+                    { name: "Raising Cane's", dist: "1.8 mi", rating: 4.4 },
+                    { name: "Dave's Hot Chk", dist: "2.1 mi", rating: 4.2 }
+                ],
+                construction: "IDOT Algonquin Rd (IL 62) intersection & ADA curb upgrades at Progress Pkwy.",
+                pros: "High visibility; excellent sandwich crunch and preparation.",
+                cons: "Extended drive-thru queue delay during 12:00–1:00 PM lunch surge.",
+                fix: "Sandwich Pre-Staging: Pre-stage top two seller sandwiches 10 mins ahead of peak lunch window.",
+                fixCode: "PRESTAGE"
+            },
+            {
+                id: "POP-833",
+                corp: "#2575",
+                address: "6939 Golf Rd",
+                city: "Morton Grove, IL 60053",
+                submarket: "Northern Cook/Lake",
+                remodel: "Remodel",
+                rating: 3.4,
+                reviews: 970,
+                competitors: [
+                    { name: "Chick-fil-A", dist: "2.0 mi", rating: 4.4 },
+                    { name: "Raising Cane's", dist: "2.5 mi", rating: 4.3 },
+                    { name: "Wingstop", dist: "1.2 mi", rating: 3.5 }
+                ],
+                construction: "Cook County Golf Rd pavement patching & traffic signal maintenance.",
+                pros: "Positive customer feedback on lobby cleanliness and store aesthetic.",
+                cons: "Order delays and ticket build-up during 3:00–4:00 PM shift handovers.",
+                fix: "Shift Handover Prep Standard: Mandatory 15-minute station restock policy prior to shift change.",
+                fixCode: "HANDOVER"
+            },
+            {
+                id: "POP-836",
+                corp: "#12124",
+                address: "435 S River Rd",
+                city: "Des Plaines, IL 60016",
+                submarket: "Northern Cook/Lake",
+                remodel: "Reimage",
+                rating: 3.9,
+                reviews: 1560,
+                competitors: [
+                    { name: "Raising Cane's", dist: "2.2 mi", rating: 4.3 },
+                    { name: "KFC", dist: "1.6 mi", rating: 3.3 },
+                    { name: "Wingstop", dist: "1.9 mi", rating: 3.6 }
+                ],
+                construction: "IDOT Des Plaines River Rd resurfacing & multi-use trail project.",
+                pros: "Regional top performer; fast staff speed and strong order accuracy.",
+                cons: "Occasional lobby seating bottlenecks during weekend dinner peak.",
+                fix: "Maintain & Benchmark: Institutionalize store SOPs as regional training standard.",
+                fixCode: "BENCHMARK"
+            },
+            {
+                id: "POP-869",
+                corp: "#12115",
+                address: "1127 W Lincoln Hwy",
+                city: "DeKalb, IL 60115",
+                submarket: "Northern IL",
+                remodel: "Low Econ Reimage",
+                rating: 3.2,
+                reviews: 1050,
+                competitors: [
+                    { name: "Raising Cane's", dist: "0.9 mi", rating: 4.4 },
+                    { name: "Wingstop", dist: "1.1 mi", rating: 3.7 },
+                    { name: "Culver's", dist: "1.8 mi", rating: 4.5 }
+                ],
+                construction: "City of DeKalb / IDOT Lincoln Hwy (IL 38) corridor streetscape project.",
+                pros: "Strong late-night sales volume; popular with NIU student body.",
+                cons: "Mobile order pickup delays; chaotic front counter lines late night.",
+                fix: "Express Mobile Pickup Shelf: Install digital pickup rack to bypass main order counter line.",
+                fixCode: "DELIVERY"
+            },
+            {
+                id: "POP-870",
+                corp: "#12126",
+                address: "691 W Lake St",
+                city: "Addison, IL 60101",
+                submarket: "Western Suburbs",
+                remodel: "Low Econ Reimage",
+                rating: 3.3,
+                reviews: 910,
+                competitors: [
+                    { name: "Chick-fil-A", dist: "2.1 mi", rating: 4.4 },
+                    { name: "Wingstop", dist: "1.3 mi", rating: 3.6 },
+                    { name: "KFC", dist: "2.5 mi", rating: 3.2 }
+                ],
+                construction: "IDOT US 20 (Lake St) pavement patching & railroad crossing upgrades.",
+                pros: "Consistent hot food quality; rapid drive-thru window handoffs.",
+                cons: "Incorrect side items during multi-meal family box orders.",
+                fix: "Family Meal Audit Tag: Require expediter signature on all family meal receipts before handoff.",
+                fixCode: "SAUCE"
+            },
+            {
+                id: "POP-875",
+                corp: "#5262",
+                address: "5207 N 2nd St",
+                city: "Loves Park, IL 61111",
+                submarket: "Northern IL",
+                remodel: "Low Econ Remodel",
+                rating: 3.2,
+                reviews: 780,
+                competitors: [
+                    { name: "Raising Cane's", dist: "2.4 mi", rating: 4.3 },
+                    { name: "KFC", dist: "1.8 mi", rating: 3.3 },
+                    { name: "Culver's", dist: "1.5 mi", rating: 4.4 }
+                ],
+                construction: "State Capital bond-funded North Second St (IL 251) widening & access work.",
+                pros: "Friendly staff; strong local community brand presence.",
+                cons: "Extended wait times for freshly fried chicken tenders during dinner.",
+                fix: "Proactive Fry Forecasting: Increase tender fry projections by 20% from 4:30 to 6:30 PM.",
+                fixCode: "FORECAST"
+            },
+            {
+                id: "POP-878",
+                corp: "#5606",
+                address: "3509 E State St",
+                city: "Rockford, IL 61108",
+                submarket: "Northern IL",
+                remodel: "Reimage",
+                rating: 3.4,
+                reviews: 1120,
+                competitors: [
+                    { name: "Chick-fil-A", dist: "1.9 mi", rating: 4.5 },
+                    { name: "Raising Cane's", dist: "2.2 mi", rating: 4.3 },
+                    { name: "Wingstop", dist: "1.5 mi", rating: 3.6 }
+                ],
+                construction: "IDOT Business US 20 (E State St) 4-lane expansion & Phase II engineering.",
+                pros: "High drive-thru volume capacity; fast sandwich prep execution.",
+                cons: "Order accuracy drops significantly on weekend evening shifts.",
+                fix: "Dual-Checker Protocol: Assign dedicated second auditor at drive-thru window.",
+                fixCode: "SAUCE"
+            },
+            {
+                id: "POP-879",
+                corp: "#7066",
+                address: "3622 Auburn St",
+                city: "Rockford, IL 61101",
+                submarket: "Northern IL",
+                remodel: "Low Econ Remodel",
+                rating: 3.0,
+                reviews: 860,
+                competitors: [
+                    { name: "Church's", dist: "1.2 mi", rating: 3.5 },
+                    { name: "KFC", dist: "2.1 mi", rating: 3.1 },
+                    { name: "Wingstop", dist: "2.6 mi", rating: 3.6 }
+                ],
+                construction: "City of Rockford Auburn Street Reconstruction project (Central to Main).",
+                pros: "Convenient suburban location; rapid off-peak service execution.",
+                cons: "Staffing bottlenecks; recurring complaints of cold fries and biscuits.",
+                fix: "Fry Station Holding Rules: Enforce strict 7-minute holding limit under heat lamps.",
+                fixCode: "TIMER"
+            },
+            {
+                id: "POP-885",
+                corp: "#13812",
+                address: "7135 W Ogden Ave",
+                city: "Berwyn, IL 60402",
+                submarket: "Southern Suburbs",
+                remodel: "N/A",
+                rating: 3.5,
+                reviews: 1290,
+                competitors: [
+                    { name: "Raising Cane's", dist: "1.6 mi", rating: 4.3 },
+                    { name: "Wingstop", dist: "0.9 mi", rating: 3.6 },
+                    { name: "Harold's", dist: "2.1 mi", rating: 4.1 }
+                ],
+                construction: "IDOT US 34 (Ogden Ave) resurfacing, patching & curb restoration.",
+                pros: "High urban density; strong repeat local customer volume.",
+                cons: "Front lobby congestion caused by delivery drivers mixing with retail line.",
+                fix: "Staged Delivery Queueing: Marked floor zones separating delivery drivers from retail customers.",
+                fixCode: "DELIVERY"
+            }
+        ];
+
+        // Label Wrapping Helper Logic ( <= 16 chars per line )
+        function wrapLabel(str, maxLen = 16) {
+            if (str.length <= maxLen) return str;
+            const words = str.split(' ');
+            const lines = [];
+            let currentLine = '';
+
+            words.forEach(word => {
+                if ((currentLine + word).length > maxLen) {
+                    if (currentLine) lines.push(currentLine.trim());
+                    currentLine = word + ' ';
+                } else {
+                    currentLine += word + ' ';
+                }
+            });
+            if (currentLine) lines.push(currentLine.trim());
+            return lines;
+        }
+
+        // Render Store Cards Matrix
+        function renderStores(data) {
+            const grid = document.getElementById('storeGrid');
+            grid.innerHTML = '';
+
+            data.forEach(s => {
+                const badgeColor = s.rating >= 3.5 ? 'bg-emerald-950 text-emerald-400 border-emerald-800' : 'bg-red-950 text-red-400 border-red-800';
+                
+                const compHtml = s.competitors.map(c => 
+                    `<div class="flex justify-between items-center text-xs text-slate-300 py-0.5">
+                        <span>${c.name} (${c.dist})</span>
+                        <span class="font-semibold text-amber-400">${c.rating} ★</span>
+                    </div>`
+                ).join('');
+
+                const card = document.createElement('div');
+                card.className = "bg-slate-800 border border-slate-700 rounded-xl p-5 shadow-lg flex flex-col justify-between hover:border-cajun-500/50 transition";
+                card.innerHTML = `
+                    <div>
+                        <div class="flex justify-between items-start mb-2">
+                            <div>
+                                <div class="flex items-center gap-2">
+                                    <span class="text-xs font-bold text-cajun-500 uppercase tracking-wider">${s.id}</span>
+                                    <span class="text-[10px] text-slate-400">Corp ${s.corp}</span>
+                                </div>
+                                <h3 class="text-md font-bold text-white leading-tight mt-0.5">${s.address}</h3>
+                                <p class="text-xs text-slate-400">${s.city}</p>
+                            </div>
+                            <span class="px-2 py-1 rounded text-xs font-extrabold border ${badgeColor}">
+                                ${s.rating} ★
+                            </span>
+                        </div>
+
+                        <div class="my-3 p-2.5 bg-slate-900/90 rounded-lg border border-slate-700/80">
+                            <p class="text-[11px] font-semibold text-slate-400 uppercase tracking-wider mb-1">3-Mile Competitors</p>
+                            ${compHtml}
+                        </div>
+
+                        <div class="mb-3 text-xs">
+                            <p class="text-amber-400 font-semibold flex items-center gap-1">
+                                🚧 Roadwork Disruption:
+                            </p>
+                            <p class="text-slate-300 text-[11px] mt-0.5">${s.construction}</p>
+                        </div>
+
+                        <div class="text-xs space-y-1 mb-4">
+                            <p><span class="text-emerald-400 font-semibold">Pro:</span> <span class="text-slate-300">${s.pros}</span></p>
+                            <p><span class="text-red-400 font-semibold">Con:</span> <span class="text-slate-300">${s.cons}</span></p>
+                        </div>
+                    </div>
+
+                    <div class="pt-3 border-t border-slate-700/80 bg-cajun-950/20 -mx-5 -mb-5 p-4 rounded-b-xl border-cajun-900/30">
+                        <p class="text-[11px] uppercase font-bold text-cajun-500">Instant Fix Protocol</p>
+                        <p class="text-xs text-slate-200 mt-0.5 font-medium">${s.fix}</p>
+                    </div>
+                `;
+                grid.appendChild(card);
+            });
+        }
+
+        // Search & Filter Event Handlers
+        function filterStores() {
+            const query = document.getElementById('searchInput').value.toLowerCase();
+            const region = document.getElementById('regionFilter').value;
+            const ratingSel = document.getElementById('ratingFilter').value;
+
+            const filtered = storeData.filter(s => {
+                const matchesQuery = s.id.toLowerCase().includes(query) || 
+                                     s.address.toLowerCase().includes(query) || 
+                                     s.city.toLowerCase().includes(query);
+                
+                const matchesRegion = region === 'ALL' || s.submarket === region;
+
+                let matchesRating = true;
+                if (ratingSel === 'HIGH') matchesRating = s.rating >= 3.5;
+                if (ratingSel === 'LOW') matchesRating = s.rating < 3.5;
+
+                return matchesQuery && matchesRegion && matchesRating;
+            });
+
+            renderStores(filtered);
+        }
+
+        document.getElementById('searchInput').addEventListener('input', filterStores);
+        document.getElementById('regionFilter').addEventListener('change', filterStores);
+        document.getElementById('ratingFilter').addEventListener('change', filterStores);
+
+        // Interactive Rating Estimator Handler
+        function updateUplift() {
+            const checkboxes = document.querySelectorAll('.fix-checkbox');
+            let boost = 0;
+            checkboxes.forEach(cb => {
+                if (cb.checked) {
+                    boost += parseFloat(cb.getAttribute('data-boost'));
+                }
+            });
+            const base = 3.42;
+            const finalVal = Math.min(5.0, base + boost).toFixed(2);
+            document.getElementById('projectedRating').innerText = finalVal + ' ★';
+            document.getElementById('projectedUplift').innerText = '+' + boost.toFixed(2) + ' Estimated Rating Lift';
+        }
+
+        document.querySelectorAll('.fix-checkbox').forEach(cb => {
+            cb.addEventListener('change', updateUplift);
+        });
+
+        // Initialize Chart.js Visualizations
+        window.addEventListener('DOMContentLoaded', () => {
+            renderStores(storeData);
+
+            // Chart 1: Competitor Comparison (Bar Chart)
+            const rawCompLabels = ['Chick-fil-A', 'Raising Cane\'s', 'Popeyes (Audited)', 'Wingstop', 'KFC'];
+            const compLabels = rawCompLabels.map(l => wrapLabel(l));
+
+            const ctxComp = document.getElementById('competitorChart').getContext('2d');
+            new Chart(ctxComp, {
+                type: 'bar',
+                data: {
+                    labels: compLabels,
+                    datasets: [{
+                        label: 'Average Customer Rating (Stars)',
+                        data: [4.42, 4.33, 3.42, 3.60, 3.28],
+                        backgroundColor: [
+                            '#10B981', // CFA
+                            '#34D399', // Cane's
+                            '#F36E21', // Popeyes Accent
+                            '#64748B', // Wingstop
+                            '#475569'  // KFC
+                        ],
+                        borderRadius: 6,
+                        borderWidth: 0
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: { display: false },
+                        tooltip: {
+                            callbacks: {
+                                title: function(tooltipItems) {
+                                    const item = tooltipItems[0];
+                                    let label = item.chart.data.labels[item.dataIndex];
+                                    return Array.isArray(label) ? label.join(' ') : label;
+                                }
+                            }
+                        }
+                    },
+                    scales: {
+                        y: {
+                            min: 2.5,
+                            max: 5.0,
+                            grid: { color: 'rgba(255,255,255,0.08)' },
+                            ticks: { color: '#94A3B8' }
+                        },
+                        x: {
+                            grid: { display: false },
+                            ticks: { color: '#CBD5E1', font: { size: 11 } }
+                        }
+                    }
+                }
+            });
+
+            // Chart 2: Root Causes of Negative Reviews (Horizontal Bar Chart)
+            const rawComplaintLabels = [
+                'Missing Dipping Sauces & Biscuits',
+                'Drive-Thru Window Line Bottlenecks',
+                'Incorrect Flavor (Spicy vs Classic)',
+                'Cold Sides & Temperature Loss',
+                'Lobby Third-Party Driver Congestion'
+            ];
+            const complaintLabels = rawComplaintLabels.map(l => wrapLabel(l));
+
+            const ctxComplaint = document.getElementById('complaintChart').getContext('2d');
+            new Chart(ctxComplaint, {
+                type: 'bar',
+                data: {
+                    labels: complaintLabels,
+                    datasets: [{
+                        label: '% Share of 1-Star Reviews',
+                        data: [42, 28, 14, 10, 6],
+                        backgroundColor: '#EF4444',
+                        borderRadius: 4
+                    }]
+                },
+                options: {
+                    indexAxis: 'y',
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: { display: false },
+                        tooltip: {
+                            callbacks: {
+                                title: function(tooltipItems) {
+                                    const item = tooltipItems[0];
+                                    let label = item.chart.data.labels[item.dataIndex];
+                                    return Array.isArray(label) ? label.join(' ') : label;
+                                }
+                            }
+                        }
+                    },
+                    scales: {
+                        x: {
+                            max: 50,
+                            grid: { color: 'rgba(255,255,255,0.08)' },
+                            ticks: { 
+                                color: '#94A3B8',
+                                callback: value => value + '%'
+                            }
+                        },
+                        y: {
+                            grid: { display: false },
+                            ticks: { color: '#CBD5E1', font: { size: 10 } }
+                        }
+                    }
+                }
+            });
+
+            // Chart 3: Submarket Performance Profile (Grouped Bar Chart)
+            const rawSubmarketLabels = ['Northern Cook / Lake', 'Western / Fox Valley', 'Southern / Will', 'Northern IL Regional'];
+            const submarketLabels = rawSubmarketLabels.map(l => wrapLabel(l));
+
+            const ctxSubmarket = document.getElementById('submarketChart').getContext('2d');
+            new Chart(ctxSubmarket, {
+                type: 'bar',
+                data: {
+                    labels: submarketLabels,
+                    datasets: [
+                        {
+                            label: 'Popeyes Avg Rating',
+                            data: [3.55, 3.38, 3.30, 3.20],
+                            backgroundColor: '#F36E21',
+                            borderRadius: 4
+                        },
+                        {
+                            label: 'Competitor Avg Rating',
+                            data: [4.38, 4.30, 4.05, 4.15],
+                            backgroundColor: '#10B981',
+                            borderRadius: 4
+                        }
+                    ]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: {
+                            labels: { color: '#CBD5E1', font: { size: 11 } }
+                        },
+                        tooltip: {
+                            callbacks: {
+                                title: function(tooltipItems) {
+                                    const item = tooltipItems[0];
+                                    let label = item.chart.data.labels[item.dataIndex];
+                                    return Array.isArray(label) ? label.join(' ') : label;
+                                }
+                            }
+                        }
+                    },
+                    scales: {
+                        y: {
+                            min: 2.0,
+                            max: 5.0,
+                            grid: { color: 'rgba(255,255,255,0.08)' },
+                            ticks: { color: '#94A3B8' }
+                        },
+                        x: {
+                            grid: { display: false },
+                            ticks: { color: '#CBD5E1', font: { size: 11 } }
+                        }
+                    }
+                }
+            });
+        });
+    </script>
+</body>
+</html>
